@@ -42,5 +42,5 @@ export default function draw(ctx, reg, local) {
       }
     });
   }
-  slab(ctx, reg, 'THEN IT TELLS THE BOSS.', W / 2, 180, { size: 104, color: PAL.cream, alpha: easeOutCubic(prog(local, 1.4, 0.3)) });
+  slab(ctx, reg, 'THEN IT TELLS THE BOSS (YOU).', W / 2, 180, { size: 104, color: PAL.cream, alpha: easeOutCubic(prog(local, 1.4, 0.3)) });
 }

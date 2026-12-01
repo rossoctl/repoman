@@ -1,6 +1,6 @@
 import { W, H, FPS } from '../timeline.js';
 import { PAL } from '../kit/palette.js';
-import { sky, stamp, terminal } from '../kit/draw.js';
+import { sky, stamp, terminal, programTag } from '../kit/draw.js';
 import { lot, car, truck } from '../kit/props.js';
 import { slab } from '../kit/text.js';
 import { spring, prog, easeOutCubic } from '../kit/ease.js';
@@ -34,5 +34,6 @@ export default function draw(ctx, reg, local, t) {
     { text: '  stale: deps#212  tier HIGH  sla 7d  age 26d' },
     { text: '  filed [dep-bump] issue -> CVE note posted', color: PAL.mustard },
   ], 940, 250, 880, typing(TYPING.dep, local, 2.1, 1.0));
+  programTag(ctx, reg, 'dep-bump');
   slab(ctx, reg, 'STALE BUMPS? ON THE CLOCK.', W / 2, 180, { size: 96, color: PAL.cream, alpha: prog(local, 0.2, 0.3) });
 }

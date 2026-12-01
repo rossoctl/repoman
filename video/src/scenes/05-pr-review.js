@@ -1,6 +1,6 @@
 import { W, H, FPS } from '../timeline.js';
 import { PAL } from '../kit/palette.js';
-import { sky, stamp, terminal } from '../kit/draw.js';
+import { sky, stamp, terminal, programTag } from '../kit/draw.js';
 import { lot, car, truck } from '../kit/props.js';
 import { slab } from '../kit/text.js';
 import { spring, prog, easeOutCubic } from '../kit/ease.js';
@@ -36,5 +36,6 @@ export default function draw(ctx, reg, local, t) {
     { text: '  modified .claude/settings.json' },
     { text: '  must-fix: blocks approval', color: PAL.magenta },
   ], 940, 250, 880, typing(TYPING.pr, local, 2.1, 0.8));
+  programTag(ctx, reg, 'pr-review');
   slab(ctx, reg, 'RISKY PRS? TICKETED.', W / 2, 180, { size: 104, color: PAL.cream, alpha: prog(local, 0.1, 0.3) });
 }

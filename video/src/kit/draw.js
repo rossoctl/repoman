@@ -1,6 +1,7 @@
 import { PAL, FONTS } from './palette.js';
 import { rng } from './rng.js';
 import { mono } from './text.js';
+import { VERSION } from '../version.js';
 
 // Rough-edged rubber stamp with an optional mono sub-label.
 export function stamp(ctx, reg, text, x, y, o = {}) {
@@ -135,6 +136,11 @@ function terminalTyped(ctx, reg, lines, x, y, w, { illustration, reveal, group, 
     mono(ctx, reg, l.text, x + pad, lineY(i + 1), { color: l.color ?? PAL.cream, group });
   });
   return { x, y, w, h };
+}
+
+// Corner tag naming the program and the release it ships in.
+export function programTag(ctx, reg, program) {
+  return mono(ctx, reg, `REPOMAN v${VERSION} · ${program.toUpperCase()}`, 96, 1000, { size: 28, color: PAL.mustard, group: 'tag' });
 }
 
 // Halftone grain that boils on 2s.

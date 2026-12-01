@@ -1,6 +1,6 @@
 import { W, H, FPS } from '../timeline.js';
 import { PAL } from '../kit/palette.js';
-import { sky, terminal } from '../kit/draw.js';
+import { sky, terminal, programTag } from '../kit/draw.js';
 import { lot, car, truck } from '../kit/props.js';
 import { slab } from '../kit/text.js';
 import { prog, easeInOutCubic, easeOutCubic, lerp } from '../kit/ease.js';
@@ -25,6 +25,7 @@ export default function draw(ctx, reg, local, t) {
   const hook = truck(ctx, tx, ground + 6, { s, hook: lower, cable: 30 + lower * 40 - lift * 30, lights: 1, beacon: Math.floor(t * 4) % 2 === 0 });
   const carX = haul > 0 || lift > 0 ? hook.hookX + 150 : CAR_X;
   car(ctx, Math.max(carX, hook.hookX + 150), ground + 6 - lift * 40, { label: 'docs', badge: '404', tilt: lift * 0.12 });
+  programTag(ctx, reg, 'link-health');
   slab(ctx, reg, 'DEAD LINKS? REPOSSESSED.', W / 2, 180, { size: 104, color: PAL.cream, alpha: prog(local, 0.1, 0.3) });
   terminal(ctx, reg, [
     { text: '$ /repoman run link-health', color: PAL.mustard },

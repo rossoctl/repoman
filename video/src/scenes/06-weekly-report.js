@@ -1,6 +1,6 @@
 import { W, H } from '../timeline.js';
 import { PAL } from '../kit/palette.js';
-import { sky } from '../kit/draw.js';
+import { sky, programTag } from '../kit/draw.js';
 import { slab, mono } from '../kit/text.js';
 import { prog, easeOutBack, easeOutCubic } from '../kit/ease.js';
 
@@ -42,5 +42,6 @@ export default function draw(ctx, reg, local) {
       }
     });
   }
+  programTag(ctx, reg, 'weekly-report');
   slab(ctx, reg, 'THEN IT TELLS THE BOSS (YOU).', W / 2, 180, { size: 104, color: PAL.cream, alpha: easeOutCubic(prog(local, 1.4, 0.3)) });
 }

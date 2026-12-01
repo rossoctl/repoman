@@ -1,6 +1,8 @@
 import { W, H, FPS, DURATION, beatAt } from './timeline.js';
 import { createRegistry } from './kit/registry.js';
 import { grain } from './kit/draw.js';
+import { renderScore } from './audio/score.js';
+import { encodeWav } from './audio/wav.js';
 
 const SCENES = {};
 const NAMES = ['01-cold-open', '02-arrival', '03-link-health', '04-dep-bump', '05-pr-review', '06-weekly-report', '07-silence', '08-ledger', '09-end-card'];
@@ -43,6 +45,29 @@ window.__ready = (async () => {
 })();
 window.__renderFrame = (t) => drawFrame(t);
 window.__sceneIds = () => Object.keys(SCENES);
+
+// Offline render of the whole score, returned as base64 WAV for the render tool.
+window.__renderAudio = async () => {
+  const buf = await renderScore();
+  const wav = encodeWav([buf.getChannelData(0), buf.getChannelData(1)], buf.sampleRate);
+  let s = '';
+  for (let i = 0; i < wav.length; i += 0x8000) s += String.fromCharCode.apply(null, wav.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+
+// Preview playback from the scrubber position.
+let audioCtx = null;
+let scoreBuf = null;
+let playing = null;
+window.__playAudio = async (from) => {
+  audioCtx ??= new AudioContext();
+  scoreBuf ??= await renderScore();
+  if (playing) playing.stop();
+  playing = audioCtx.createBufferSource();
+  playing.buffer = scoreBuf;
+  playing.connect(audioCtx.destination);
+  playing.start(0, from);
+};
 
 const params = new URLSearchParams(location.search);
 if (!params.has('render')) {

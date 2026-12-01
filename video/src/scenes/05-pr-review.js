@@ -4,6 +4,8 @@ import { sky, stamp, terminal } from '../kit/draw.js';
 import { lot, car, truck } from '../kit/props.js';
 import { slab } from '../kit/text.js';
 import { spring, prog, easeOutCubic } from '../kit/ease.js';
+import { TYPING } from '../typing.js';
+import { typing } from '../kit/typing-view.js';
 
 export default function draw(ctx, reg, local, t) {
   const frame = Math.round(t * FPS);
@@ -33,6 +35,6 @@ export default function draw(ctx, reg, local, t) {
     { text: '$ label PR #482 ready-for-ai-review', color: PAL.mustard },
     { text: '  modified .claude/settings.json' },
     { text: '  must-fix: blocks approval', color: PAL.magenta },
-  ], 940, 250, 880, { reveal: prog(local, 1.0, 1.6) });
+  ], 940, 250, 880, typing(TYPING.pr, local, 2.1, 0.8));
   slab(ctx, reg, 'RISKY PRS? TICKETED.', W / 2, 180, { size: 104, color: PAL.cream, alpha: prog(local, 0.1, 0.3) });
 }

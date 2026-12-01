@@ -73,7 +73,7 @@ async function main() {
   await mkdir(dirname(out), { recursive: true });
   const silent = full ? `${root}/out/video-only.mp4` : out;
 
-  const { page, errors, close } = await openPage();
+  const { page, errors, close } = await openPage({ query: process.argv.includes('--no-samples') ? '&nosamples' : '' });
   try {
     const { p: enc, done } = ffmpeg(['-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
       '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', '-r', String(FPS), silent], 'encode');
@@ -94,6 +94,8 @@ async function main() {
 
     if (full) {
       const wavPath = `${root}/out/score.wav`;
+      const used = await page.evaluate(() => window.__samplesUsed());
+      console.log(`  samples: ${used.length ? used.join(', ') : 'none (synth only)'}`);
       const b64 = await page.evaluate(() => window.__renderAudio());
       await writeFile(wavPath, Buffer.from(b64, 'base64'));
       const wavDur = duration(wavPath);

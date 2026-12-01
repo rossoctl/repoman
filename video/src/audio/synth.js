@@ -51,6 +51,7 @@ export const SFX = {
   slap: (ac, out, t) => noise(ac, out, t, { dur: 0.12, vol: 0.45, filter: 'bandpass', freq: 2500, q: 0.6, seed: 11 }),
   thud: (ac, out, t) => kick(ac, out, t, 0.7),
   flip: (ac, out, t) => noise(ac, out, t, { dur: 0.25, vol: 0.18, filter: 'bandpass', freq: 3000, sweepTo: 6000, seed: 13 }),
+  key: (ac, out, t, seed = 1) => noise(ac, out, t, { dur: 0.018, vol: 0.12, filter: 'bandpass', freq: 3200 + (seed % 5) * 300, q: 1.2, seed: 300 + seed }),
   click: (ac, out, t) => tone(ac, out, t, { freq: 1500, dur: 0.02, type: 'square', vol: 0.2 }),
   horn: (ac, out, t) => {
     tone(ac, out, t, { freq: 349, dur: 0.5, type: 'sawtooth', vol: 0.12 });

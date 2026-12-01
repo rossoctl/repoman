@@ -6,7 +6,7 @@ import { serve } from './serve.mjs';
 
 // Opens the piece in headless Chromium, waits for fonts and scenes, and
 // collects page errors so callers can fail on them.
-export async function openPage() {
+export async function openPage({ query = '' } = {}) {
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
   const srv = await serve(root);
   const browser = await chromium.launch();
@@ -17,12 +17,14 @@ export async function openPage() {
     if (m.type() !== 'error') return;
     // main.js probes for scene files that may not exist yet; a frame that
     // needs a missing scene still throws "scene NN is missing" when drawn.
-    if (m.text().startsWith('Failed to load resource') && (m.location().url ?? '').includes('/src/scenes/')) return;
+    // A missing sample manifest means "synth only" by design.
+    const url = m.location().url ?? '';
+    if (m.text().startsWith('Failed to load resource') && (url.includes('/src/scenes/') || url.endsWith('/assets/sfx/manifest.json'))) return;
     errors.push(`${m.text()} (${m.location().url ?? 'unknown url'})`);
   });
   const close = async () => { await browser.close(); await srv.close(); };
   try {
-    await page.goto(`${srv.url}/index.html?render=1`);
+    await page.goto(`${srv.url}/index.html?render=1${query}`);
     await page.evaluate(() => window.__ready);
     if (!(await page.evaluate(() => window.__fontOk()))) throw new Error('Impact font not available in Chromium');
   } catch (e) {

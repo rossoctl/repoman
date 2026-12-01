@@ -59,10 +59,17 @@ export function stamp(ctx, reg, text, x, y, o = {}) {
   return reg.add({ x: x - bw / 2, y: y - bh / 2, w: bw, h: bh, label: T.slice(0, 24), group });
 }
 
-// Dark terminal panel. Nothing shows at reveal 0; the panel fades in with its
-// first line, and the remaining lines follow as reveal reaches 1.
+// Dark terminal panel. Two modes:
+// - typed (string): line 0 shows that text with a block cursor, and the other
+//   lines follow as reveal goes 0..1. The panel appears once typing starts.
+// - typed null: nothing shows at reveal 0; the panel fades in with its first
+//   line and the rest follow as reveal reaches 1.
 export function terminal(ctx, reg, lines, x, y, w, o = {}) {
-  const { illustration = true, reveal = 1, group = 'terminal' } = o;
+  const { illustration = true, reveal = 1, group = 'terminal', typed = null, cursor = false } = o;
+  if (typed !== null) {
+    if (typed === '') return null;
+    return terminalTyped(ctx, reg, lines, x, y, w, { illustration, reveal, group, typed, cursor });
+  }
   if (reveal <= 0) return null;
   const lh = 40, pad = 26;
   const h = pad * 2 + 30 + lines.length * lh;
@@ -85,6 +92,47 @@ export function terminal(ctx, reg, lines, x, y, w, o = {}) {
   const shown = Math.min(lines.length, Math.ceil(lines.length * reveal - 1e-6));
   lines.slice(0, shown).forEach((l, i) => {
     mono(ctx, reg, l.text, x + pad, y + pad + 30 + (i + 1) * lh - 10, { color: l.color ?? PAL.cream, group });
+  });
+  return { x, y, w, h };
+}
+
+function panel(ctx, reg, x, y, w, h, group) {
+  ctx.save();
+  ctx.fillStyle = PAL.ink;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = PAL.mustard;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x, y, w, h);
+  ['#E0605A', PAL.mustard, '#6BBF59'].forEach((c, i) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(x + 24 + i * 22, y + 22, 7, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+  reg.add({ x, y, w, h, label: 'terminal-panel', group });
+}
+
+// Block cursor right after a text box, in the mono line's height.
+export function blockCursor(ctx, box, color = PAL.mustard) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.fillRect(box.x + box.w + 4, box.y + box.h * 0.08, box.h * 0.55, box.h * 0.9);
+  ctx.restore();
+}
+
+function terminalTyped(ctx, reg, lines, x, y, w, { illustration, reveal, group, typed, cursor }) {
+  const lh = 40, pad = 26;
+  const h = pad * 2 + 30 + lines.length * lh;
+  panel(ctx, reg, x, y, w, h, group);
+  if (illustration) mono(ctx, reg, 'ILLUSTRATION', x + w - pad, y + 30, { size: 18, color: '#8C8672', align: 'right', group });
+  const lineY = (i) => y + pad + 30 + (i + 1) * lh - 10;
+  const cmd = mono(ctx, reg, typed, x + pad, lineY(0), { color: lines[0].color ?? PAL.cream, group });
+  if (cursor) blockCursor(ctx, cmd);
+  const rest = lines.slice(1);
+  const shown = Math.min(rest.length, Math.ceil(rest.length * reveal - 1e-6));
+  rest.slice(0, shown).forEach((l, i) => {
+    mono(ctx, reg, l.text, x + pad, lineY(i + 1), { color: l.color ?? PAL.cream, group });
   });
   return { x, y, w, h };
 }

@@ -4,6 +4,8 @@ import { sky, terminal } from '../kit/draw.js';
 import { lot, car, truck } from '../kit/props.js';
 import { slab } from '../kit/text.js';
 import { prog, easeInOutCubic, easeOutCubic, lerp } from '../kit/ease.js';
+import { TYPING } from '../typing.js';
+import { typing } from '../kit/typing-view.js';
 
 const CAR_X = 1500;
 
@@ -28,5 +30,5 @@ export default function draw(ctx, reg, local, t) {
     { text: '$ /repoman run link-health', color: PAL.mustard },
     { text: '  docs/setup.md:9  404  …/old-guide' },
     { text: '  2 broken · issue filed · fix PR opened', color: PAL.mustard },
-  ], 940, 250, 880, { reveal: prog(local, 1.2, 1.4) });
+  ], 940, 250, 880, typing(TYPING.link, local, 1.9, 0.9));
 }

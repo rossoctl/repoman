@@ -4,6 +4,8 @@ import { sky, stamp, terminal } from '../kit/draw.js';
 import { lot, car, truck } from '../kit/props.js';
 import { slab } from '../kit/text.js';
 import { spring, prog, easeOutCubic } from '../kit/ease.js';
+import { TYPING } from '../typing.js';
+import { typing } from '../kit/typing-view.js';
 
 export default function draw(ctx, reg, local, t) {
   const frame = Math.round(t * FPS);
@@ -31,6 +33,6 @@ export default function draw(ctx, reg, local, t) {
     { text: '$ /repoman run dep-bump', color: PAL.mustard },
     { text: '  stale: deps#212  tier HIGH  sla 7d  age 26d' },
     { text: '  filed [dep-bump] issue -> CVE note posted', color: PAL.mustard },
-  ], 940, 250, 880, { reveal: prog(local, 1.6, 1.6) });
+  ], 940, 250, 880, typing(TYPING.dep, local, 2.1, 1.0));
   slab(ctx, reg, 'STALE BUMPS? ON THE CLOCK.', W / 2, 180, { size: 96, color: PAL.cream, alpha: prog(local, 0.2, 0.3) });
 }

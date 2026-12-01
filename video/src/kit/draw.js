@@ -14,36 +14,46 @@ export function stamp(ctx, reg, text, x, y, o = {}) {
   const sw = sub ? ctx.measureText(sub).width : 0;
   const w = Math.max(tw, sw) + size * 0.6;
   const h = size * 1.15 + (sub ? subSize * 1.5 : 0);
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-  ctx.scale(scale, scale);
+  ctx.restore();
+  // Draw on a private canvas so the speck knock-out only erases the stamp.
+  const lw = size * 0.07, padPx = Math.ceil(lw + 8);
+  const off = document.createElement('canvas');
+  off.width = Math.ceil(w + padPx * 2);
+  off.height = Math.ceil(h + padPx * 2);
+  const o2 = off.getContext('2d');
+  o2.translate(off.width / 2, off.height / 2);
   const r = rng(seed);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = size * 0.07;
-  ctx.beginPath();
+  o2.strokeStyle = color;
+  o2.lineWidth = lw;
+  o2.beginPath();
   const pts = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
   pts.forEach(([px, py], i) => {
     const jx = px + (r() - 0.5) * 6, jy = py + (r() - 0.5) * 6;
-    if (i) ctx.lineTo(jx, jy); else ctx.moveTo(jx, jy);
+    if (i) o2.lineTo(jx, jy); else o2.moveTo(jx, jy);
   });
-  ctx.closePath();
-  ctx.stroke();
-  ctx.fillStyle = ink;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = `${size}px ${FONTS.slab}`;
-  ctx.fillText(T, 0, sub ? -h / 2 + size * 0.98 : size * 0.35);
+  o2.closePath();
+  o2.stroke();
+  o2.fillStyle = ink;
+  o2.textAlign = 'center';
+  o2.textBaseline = 'alphabetic';
+  o2.font = `${size}px ${FONTS.slab}`;
+  o2.fillText(T, 0, sub ? -h / 2 + size * 0.98 : size * 0.35);
   if (sub) {
-    ctx.font = `${subSize}px ${FONTS.mono}`;
-    ctx.fillText(sub, 0, h / 2 - subSize * 0.55);
+    o2.font = `${subSize}px ${FONTS.mono}`;
+    o2.fillText(sub, 0, h / 2 - subSize * 0.55);
   }
   // Knock out a few specks so it reads as a rubber stamp.
-  ctx.globalCompositeOperation = 'destination-out';
+  o2.globalCompositeOperation = 'destination-out';
   for (let i = 0; i < 40; i++) {
-    ctx.beginPath();
-    ctx.arc((r() - 0.5) * w, (r() - 0.5) * h, r() * 3 + 1, 0, Math.PI * 2);
-    ctx.fill();
+    o2.beginPath();
+    o2.arc((r() - 0.5) * w, (r() - 0.5) * h, r() * 3 + 1, 0, Math.PI * 2);
+    o2.fill();
   }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  ctx.scale(scale, scale);
+  ctx.drawImage(off, -off.width / 2, -off.height / 2);
   ctx.restore();
   const bw = w * scale, bh = h * scale;
   return reg.add({ x: x - bw / 2, y: y - bh / 2, w: bw, h: bh, label: T.slice(0, 24), group });

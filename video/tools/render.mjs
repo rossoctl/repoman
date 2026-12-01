@@ -35,6 +35,28 @@ function ffmpeg(args, label) {
   return { p, done };
 }
 
+// Two-pass loudnorm: measure the whole score, then apply one linear gain.
+// Single-pass loudnorm is dynamic and pumps the opening seconds up.
+const LOUD = 'I=-14:TP=-1.5:LRA=11';
+export async function loudnormFilter(wavPath) {
+  const p = spawn('ffmpeg', ['-hide_banner', '-nostats', '-i', wavPath, '-af', `loudnorm=${LOUD}:print_format=json`, '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let err = '';
+  p.stderr.on('data', (d) => { err += d; });
+  const code = await new Promise((ok, fail) => { p.on('error', fail); p.on('close', ok); });
+  if (code !== 0) throw new Error(`loudnorm measure exited ${code}: ${err.slice(-400)}`);
+  const json = err.slice(err.lastIndexOf('{'), err.lastIndexOf('}') + 1);
+  let m;
+  try {
+    m = JSON.parse(json);
+  } catch {
+    throw new Error(`could not parse loudnorm measurement: ${json.slice(0, 200)}`);
+  }
+  for (const k of ['input_i', 'input_tp', 'input_lra', 'input_thresh', 'target_offset']) {
+    if (!Number.isFinite(Number(m[k]))) throw new Error(`loudnorm measurement missing ${k}`);
+  }
+  return `loudnorm=${LOUD}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
+}
+
 function duration(path) {
   return Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path]).toString().trim());
 }
@@ -76,7 +98,7 @@ async function main() {
       await writeFile(wavPath, Buffer.from(b64, 'base64'));
       const wavDur = duration(wavPath);
       if (Math.abs(wavDur - DURATION) > 0.01) throw new Error(`score is ${wavDur}s, expected ${DURATION}s`);
-      await ffmpeg(['-i', silent, '-i', wavPath, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11',
+      await ffmpeg(['-i', silent, '-i', wavPath, '-c:v', 'copy', '-af', await loudnormFilter(wavPath),
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', out], 'mux').done;
     }
     const d = duration(out);

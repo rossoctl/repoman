@@ -56,5 +56,5 @@ export const SFX = {
     tone(ac, out, t, { freq: 349, dur: 0.5, type: 'sawtooth', vol: 0.12 });
     tone(ac, out, t, { freq: 440, dur: 0.5, type: 'sawtooth', vol: 0.12 });
   },
-  buzz: (ac, out, t) => tone(ac, out, t, { freq: 120, dur: 3, type: 'sawtooth', vol: 0.02, a: 0.2 }),
+  buzz: (ac, out, t) => tone(ac, out, t, { freq: 120, dur: 3, type: 'sawtooth', vol: 0.03, a: 0.2 }),
 };

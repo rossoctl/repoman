@@ -16,7 +16,7 @@ export default function draw(ctx, reg, local) {
   ctx.translate(W / 2, 600 + (press ? 6 : 0));
   ctx.fillStyle = press ? MERGE_DOWN : MERGE;
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.roundRect(-260, -66, 520, 132, 18); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-340, -66, 680, 132, 18); ctx.fill(); ctx.stroke();
   ctx.restore();
   slab(ctx, reg, 'MERGE PULL REQUEST', W / 2, 626 + (press ? 6 : 0), { size: 64, color: PAL.cream, group: 'button' });
   // Cursor glides to the button and clicks on the 1.2 s cue.

@@ -13,10 +13,10 @@ const ROWS = [
 export default function draw(ctx, reg, local) {
   sky(ctx, W, H, 1);
   // The boss's desk.
-  ctx.fillStyle = '#6E4A33';
+  ctx.fillStyle = PAL.ink;
   ctx.fillRect(0, H * 0.74, W, H * 0.26);
-  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 6;
-  ctx.strokeRect(-10, H * 0.74, W + 20, H * 0.26 + 10);
+  ctx.fillStyle = PAL.paper2;
+  ctx.fillRect(0, H * 0.74, W, 14);
   // Clipboard lands on the 0.6 s thud.
   const land = easeOutBack(prog(local, 0.2, 0.4));
   const cx = W / 2, cy = 640 - (1 - land) * 900;

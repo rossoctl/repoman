@@ -27,7 +27,14 @@ export async function renderScore(Ctor = OfflineAudioContext) {
   music.connect(ac.destination);
   fx.connect(ac.destination);
   // Drone in beat 1; groove from beat 2 to the end of beat 6; silence in 7; big hits in 8; resolve in 9.
-  tone(ac, music, 0, { freq: 55, dur: 3, type: 'sawtooth', vol: 0.06, a: 0.8 });
+  tone(ac, music, 0, { freq: 55, dur: 3, type: 'sawtooth', vol: 0.1, a: 0.8 });
+  // Clock ticks on the blinking colon of the 4:00 clock.
+  for (let k = 1; k < 6; k++) SFX.tick(ac, fx, k * 0.5);
+  // Silence before the payoff: duck the music bus to nothing for beat 7.
+  music.gain.setValueAtTime(1, at('07') - 0.08);
+  music.gain.linearRampToValueAtTime(0, at('07'));
+  music.gain.setValueAtTime(0, at('08') - 0.01);
+  music.gain.linearRampToValueAtTime(1, at('08'));
   const grooveStart = at('02') + 0.6, grooveEnd = at('07');
   for (let i = 0, t = grooveStart; t < grooveEnd - 0.01; i++, t = grooveStart + (i * SPB) / 2) {
     if (i % 2 === 0) kick(ac, music, t, 0.55);
@@ -35,8 +42,17 @@ export async function renderScore(Ctor = OfflineAudioContext) {
     hat(ac, music, t + SPB / 4, 0.06, i);
     if (i % 2 === 0) tone(ac, music, t, { freq: BASS[Math.floor(i / 8) % 4], dur: SPB * 0.9, type: 'square', vol: 0.09 });
   }
+  // Payoff: the groove returns at full weight under the ledger stamps, over a held chord.
+  const payStart = at('08') + 0.5, payEnd = at('09');
+  [110, 138.6, 164.8, 220].forEach((f) => tone(ac, music, payStart, { freq: f, dur: payEnd - payStart - 0.2, type: 'sawtooth', vol: 0.05, a: 0.02 }));
+  for (let i = 0, t = payStart; t < payEnd - 0.05; i++, t = payStart + (i * SPB) / 2) {
+    kick(ac, music, t, 0.8);
+    if (i % 2 === 1) snare(ac, music, t, 0.35, 100 + i);
+    hat(ac, music, t + SPB / 4, 0.09, 200 + i);
+    tone(ac, music, t, { freq: BASS[Math.floor(i / 4) % 4] * 2, dur: SPB * 0.45, type: 'square', vol: 0.1 });
+  }
   for (let k = 0; k < 3; k++) {
-    const t = at('08') + 0.5 + k * 0.8;
+    const t = payStart + k * 0.8;
     [110, 138.6, 164.8].forEach((f) => tone(ac, music, t, { freq: f * (k === 2 ? 1.5 : 1), dur: 0.7, type: 'sawtooth', vol: 0.14 }));
     kick(ac, music, t, 1.0);
   }

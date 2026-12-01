@@ -18,7 +18,7 @@ export default function draw(ctx, reg, local, t) {
   ctx.translate(tx, ground + 6);
   ctx.rotate(-skid);
   ctx.translate(-tx, -(ground + 6));
-  truck(ctx, tx, ground + 6, { s: 0.95, lights: 1 });
+  truck(ctx, tx, ground + 6, { s: 0.95, lights: 1, beacon: Math.floor(t * 4) % 2 === 0 });
   ctx.restore();
   // Logo block stamps in at 1.2 s, on the stamp cue.
   const s = spring(prog(local, 1.2, 1));

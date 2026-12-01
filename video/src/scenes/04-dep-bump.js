@@ -22,7 +22,10 @@ export default function draw(ctx, reg, local, t) {
   ctx.fillStyle = PAL.mustard; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.roundRect(-30, -96, 60, 44, 6); ctx.fill(); ctx.stroke();
   ctx.restore();
-  truck(ctx, 1100, ground + 6, { s: 0.95, hook: 0.15 });
+  // Truck pulls in from the right before the boot drops, beacon flashing.
+  const arrive = easeOutCubic(prog(local, 0, 0.8));
+  const bob = Math.sin(local * 18) * 2 * (1 - arrive);
+  truck(ctx, 1100 + (1 - arrive) * 900, ground + 6 + bob, { s: 0.95, hook: 0.15, lights: 1, beacon: Math.floor(t * 4) % 2 === 0 });
   stamp(ctx, reg, 'HIGH · SLA 7D', carX, 400, { size: 80, color: PAL.magenta, sub: '19 DAYS OVERDUE', scale: spring(prog(local, 1.0, 1)), seed: 4 });
   terminal(ctx, reg, [
     { text: '$ /repoman run dep-bump', color: PAL.mustard },

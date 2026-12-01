@@ -19,7 +19,7 @@ export default function draw(ctx, reg, local) {
   slab(ctx, reg, 'THE LEDGER', W / 2, 148, { size: 100, color: PAL.mustard, group: 'title' });
   ROWS.forEach(([main, sub, at], i) => {
     stamp(ctx, reg, main, W / 2, 335 + i * 225, {
-      size: 82, color: PAL.mustard, ink: PAL.ink, sub, subSize: 34,
+      size: 82, color: PAL.mustard, ink: PAL.ink, sub, subSize: 34, weight: 0.13,
       tilt: [-0.025, 0.02, -0.015][i], scale: spring(prog(local, at, 1)), seed: 20 + i,
     });
   });

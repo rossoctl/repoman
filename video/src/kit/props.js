@@ -20,7 +20,7 @@ function wheel(ctx, x, y, r) {
 // Side view facing left. (x, y) = front bumper at ground level.
 // Returns the hook's screen position so a towed car can follow it.
 export function truck(ctx, x, y, o = {}) {
-  const { s = 1, hook = 0, cable = 0, lights = 0 } = o;
+  const { s = 1, hook = 0, cable = 0, lights = 0, beacon = false } = o;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
@@ -44,8 +44,15 @@ export function truck(ctx, x, y, o = {}) {
   const win = new Path2D();
   win.moveTo(112, -214); win.lineTo(92, -140); win.lineTo(176, -140); win.lineTo(176, -214); win.closePath();
   outlined(ctx, win, PAL.navy, 5);
-  // Roof beacon.
-  ctx.fillStyle = PAL.mustard; ctx.strokeStyle = INK; ctx.lineWidth = 5;
+  // Roof beacon; when lit it throws a short mustard halo.
+  if (beacon) {
+    const g = ctx.createRadialGradient(178, -244, 4, 178, -244, 90);
+    g.addColorStop(0, 'rgba(232,185,49,0.7)');
+    g.addColorStop(1, 'rgba(232,185,49,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(178, -244, 90, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = beacon ? '#FFE08A' : PAL.mustard; ctx.strokeStyle = INK; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.roundRect(150, -258, 56, 28, 8); ctx.fill(); ctx.stroke();
   // Door logo.
   ctx.font = `34px ${FONTS.slab}`;

@@ -11,7 +11,10 @@ export default function draw(ctx, reg, local, t) {
   const ground = lot(ctx, W, H, 0, 1, frame, { lampX: 1780 });
   const carX = 520;
   car(ctx, carX, ground + 6, { label: 'PR #482', badge: '.claude/', badgeColor: PAL.magenta });
-  truck(ctx, 1120, ground + 6, { s: 0.9 });
+  // Truck rolls in and stops before the ticket lands.
+  const arrive = easeOutCubic(prog(local, 0, 0.7));
+  const bob = Math.sin(local * 18) * 2 * (1 - arrive);
+  truck(ctx, 1120 + (1 - arrive) * 900, ground + 6 + bob, { s: 0.9, lights: 1, beacon: Math.floor(t * 4) % 2 === 0 });
   // Ticket slaps onto the windshield on the 0.8 s slap cue.
   const slap = easeOutCubic(prog(local, 0.65, 0.15));
   if (slap > 0) {

@@ -4,7 +4,7 @@ import { mono } from './text.js';
 
 // Rough-edged rubber stamp with an optional mono sub-label.
 export function stamp(ctx, reg, text, x, y, o = {}) {
-  const { size = 110, color = PAL.magenta, ink = color, tilt = -0.035, scale = 1, sub = null, subSize = 34, group = 'stamp', seed = 1 } = o;
+  const { size = 110, color = PAL.magenta, ink = color, tilt = -0.035, scale = 1, sub = null, subSize = 34, group = 'stamp', seed = 1, weight = 0.07 } = o;
   if (scale <= 0.01) return null;
   const T = String(text).toUpperCase();
   ctx.save();
@@ -16,7 +16,7 @@ export function stamp(ctx, reg, text, x, y, o = {}) {
   const h = size * 1.15 + (sub ? subSize * 1.5 : 0);
   ctx.restore();
   // Draw on a private canvas so the speck knock-out only erases the stamp.
-  const lw = size * 0.07, padPx = Math.ceil(lw + 8);
+  const lw = size * weight, padPx = Math.ceil(lw + 8);
   const off = document.createElement('canvas');
   off.width = Math.ceil(w + padPx * 2);
   off.height = Math.ceil(h + padPx * 2);
@@ -59,12 +59,15 @@ export function stamp(ctx, reg, text, x, y, o = {}) {
   return reg.add({ x: x - bw / 2, y: y - bh / 2, w: bw, h: bh, label: T.slice(0, 24), group });
 }
 
-// Dark terminal panel. Lines appear by the fraction `reveal`.
+// Dark terminal panel. Nothing shows at reveal 0; the panel fades in with its
+// first line, and the remaining lines follow as reveal reaches 1.
 export function terminal(ctx, reg, lines, x, y, w, o = {}) {
   const { illustration = true, reveal = 1, group = 'terminal' } = o;
+  if (reveal <= 0) return null;
   const lh = 40, pad = 26;
   const h = pad * 2 + 30 + lines.length * lh;
   ctx.save();
+  ctx.globalAlpha = Math.min(1, reveal * lines.length * 3);
   ctx.fillStyle = PAL.ink;
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = PAL.mustard;
@@ -79,7 +82,7 @@ export function terminal(ctx, reg, lines, x, y, w, o = {}) {
   ctx.restore();
   reg.add({ x, y, w, h, label: 'terminal-panel', group });
   if (illustration) mono(ctx, reg, 'ILLUSTRATION', x + w - pad, y + 30, { size: 18, color: '#8C8672', align: 'right', group });
-  const shown = Math.floor(lines.length * reveal + 1e-6);
+  const shown = Math.min(lines.length, Math.ceil(lines.length * reveal - 1e-6));
   lines.slice(0, shown).forEach((l, i) => {
     mono(ctx, reg, l.text, x + pad, y + pad + 30 + (i + 1) * lh - 10, { color: l.color ?? PAL.cream, group });
   });
@@ -95,22 +98,21 @@ export function grain(ctx, w, h, frame) {
   ctx.restore();
 }
 
-// night = 1 is full navy night; night = 0 is the dawn wash.
+// night = 1 is full navy night; night = 0 is the dawn wash. In between, the
+// dawn gradient fades in over the night one (no grey midpoint).
 export function sky(ctx, w, h, night) {
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  if (night >= 0.5) {
-    g.addColorStop(0, PAL.navy);
-    g.addColorStop(1, '#2A3247');
-  } else {
-    g.addColorStop(0, PAL.dawn);
-    g.addColorStop(1, PAL.cream);
-  }
-  ctx.fillStyle = g;
+  const nightG = ctx.createLinearGradient(0, 0, 0, h);
+  nightG.addColorStop(0, PAL.navy);
+  nightG.addColorStop(1, '#2A3247');
+  const dawnG = ctx.createLinearGradient(0, 0, 0, h);
+  dawnG.addColorStop(0, PAL.dawn);
+  dawnG.addColorStop(1, PAL.cream);
+  ctx.fillStyle = night > 0 ? nightG : dawnG;
   ctx.fillRect(0, 0, w, h);
   if (night > 0 && night < 1) {
     ctx.save();
-    ctx.globalAlpha = night >= 0.5 ? 1 - (night - 0.5) * 2 : night * 2;
-    ctx.fillStyle = night >= 0.5 ? PAL.dawn : PAL.navy;
+    ctx.globalAlpha = 1 - night;
+    ctx.fillStyle = dawnG;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }

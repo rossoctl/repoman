@@ -20,7 +20,7 @@ export default function draw(ctx, reg, local, t) {
   const s = 0.9;
   const parked = 1350 - 0.9 * 748 - 140; // front x that puts the lowered hook at the car's front bumper
   const tx = lerp(-200, parked, back) - haul * 1900;
-  const hook = truck(ctx, tx, ground + 6, { s, hook: lower, cable: 30 + lower * 40 - lift * 30, lights: 1 });
+  const hook = truck(ctx, tx, ground + 6, { s, hook: lower, cable: 30 + lower * 40 - lift * 30, lights: 1, beacon: Math.floor(t * 4) % 2 === 0 });
   const carX = haul > 0 || lift > 0 ? hook.hookX + 150 : CAR_X;
   car(ctx, Math.max(carX, hook.hookX + 150), ground + 6 - lift * 40, { label: 'docs', badge: '404', tilt: lift * 0.12 });
   slab(ctx, reg, 'DEAD LINKS? REPOSSESSED.', W / 2, 180, { size: 104, color: PAL.cream, alpha: prog(local, 0.1, 0.3) });

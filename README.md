@@ -9,6 +9,8 @@ enable programs on the fly.
 state and your message and infers whether you are setting up, enabling a program, or
 running one.
 
+![RepoMan explainer: a tow truck repossesses dead links, stale Dependabot bumps, and risky PRs, then delivers a weekly report](docs/assets/repoman-explainer.gif)
+
 Built to the [Agent Skills specification](https://agentskills.io/specification).
 
 ## Installation

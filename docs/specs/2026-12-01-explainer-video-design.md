@@ -1,7 +1,7 @@
 # RepoMan Explainer Video — Design
 
 Date: 2026-12-01
-Status: Draft for review
+Status: Approved
 
 ## Goal
 
@@ -52,9 +52,9 @@ Total ~40 s. Captions are all-caps slab type.
 | 1 | 0–3 s | Cold open | Night lot of repo cars, flickering streetlight, clock at 4:00. "IT'S 4 A.M. YOUR ORG IS FALLING APART." | Low drone, lamp buzz |
 | 2 | 3–6 s | Arrival | Tow truck with REPO/MAN on the door skids in. Logo stamps: "THE REPOSITORY REPOSSESSION UTILITY". | Screech, stamp, beat starts |
 | 3 | 6–11 s | link-health | A car with a broken-chain "404" badge is hooked and hauled. Terminal: `link-health · 2 broken · issue filed · fix PR opened`. "DEAD LINKS? REPOSSESSED." | Winch, clunk |
-| 4 | 11–16 s | dep-bump | Dependabot PR car gets a red boot: "HIGH · SLA 7d · 19d OVERDUE". "STALE BUMPS? ON THE CLOCK." | Ticks, clamp |
+| 4 | 11–16 s | dep-bump | Dependabot PR car gets a mustard wheel boot: "HIGH · SLA 7d · 19d OVERDUE". "STALE BUMPS? ON THE CLOCK." | Ticks, clamp |
 | 5 | 16–21 s | pr-review | PR car carrying `.claude/settings.json` gets a "MUST-FIX" ticket, then "NEVER AUTO-APPROVED". | Paper slap, stamp |
-| 6 | 21–25 s | weekly report | Truck tosses a clipboard on a desk: "WEEKLY REPORT · merged PRs · CI health · action items". "THEN IT TELLS THE BOSS." | Thud, page flip |
+| 6 | 21–25 s | weekly report | A clipboard drops onto the boss's desk: "WEEKLY REPORT · merged PRs · CI health · action items". "THEN IT TELLS THE BOSS (YOU)." | Thud, page flip |
 | 7 | 25–27 s | Silence | Music drops out. A human cursor clicks Merge. "YOU STILL CLICK MERGE." | Near silence, one click |
 | 8 | 27–32 s | The ledger | Three stamps, each with its own sub-label: "1,689 PR REVIEWS" / "735 PRs · 11 repos · 2 GitHub orgs"; "2,531 LINKS CHECKED PER SCAN" / "8 repos"; "37 OVERDUE DEPENDABOT PRS FLAGGED" / "of 64 open". Footer: "as of Nov–Dec 2026". | Loudest hit |
 | 9 | 32–40 s | End card | Dawn over the same, now tidy lot. "YES! REPOSSESS MY REPOSITORIES!" · `/plugin marketplace add rossoctl/repoman` · "Agent Skills spec · Claude Code · Codex · Pi · and more" · "Open source · Apache-2.0 · $0" · github.com/rossoctl/repoman. | Resolve chord, horn |

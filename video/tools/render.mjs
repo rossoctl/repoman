@@ -108,6 +108,7 @@ async function main() {
       if (Math.abs(wavDur - DURATION) > 0.01) throw new Error(`score is ${wavDur}s, expected ${DURATION}s`);
       await ffmpeg(['-i', silent, '-i', wavPath, '-c:v', 'copy', '-af', await loudnormFilter(wavPath),
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', out], 'mux').done;
+      if (errors.length) throw new Error(`page errors while rendering audio:\n${errors.join('\n')}`);
     }
     const d = duration(out);
     if (Math.abs(d - (to - from)) > 0.1) throw new Error(`output is ${d}s, expected ${to - from}s`);

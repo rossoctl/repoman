@@ -75,7 +75,8 @@ export async function renderScore(Ctor = OfflineAudioContext, samples = {}) {
   for (const [name, t] of CUES) {
     const sample = samples[name];
     if (sample) playSample(ac, fx, sample.buffer, t, sample.gain);
-    else (SFX[name] ?? SFX.stamp)(ac, fx, t);
+    else if (SFX[name]) SFX[name](ac, fx, t);
+    else throw new Error(`score cue ${name} has no synth effect`);
   }
   return ac.startRendering();
 }

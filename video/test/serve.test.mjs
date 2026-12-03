@@ -15,6 +15,8 @@ test('serves files with MIME, 404s missing, blocks traversal', async () => {
     assert.match(ok.headers.get('content-type'), /javascript/);
     assert.equal((await fetch(`${url}/missing.js`)).status, 404);
     assert.equal((await fetch(`${url}/..%2F..%2Fetc%2Fpasswd`)).status, 403);
+    assert.equal((await fetch(`${url}/bad%E0%A4%A.js`)).status, 400);
+    assert.equal((await fetch(`${url}/a.js`)).status, 200, 'server survives a malformed URL');
   } finally {
     await close();
   }

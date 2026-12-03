@@ -1,4 +1,11 @@
 import { test } from 'node:test';
+import { CUES } from '../src/audio/score.js';
+import { SFX } from '../src/audio/synth.js';
+
+test('every score cue names a synth effect', () => {
+  const unknown = CUES.map(([name]) => name).filter((n) => !SFX[n]);
+  if (unknown.length) throw new Error(`cues with no synth effect: ${unknown.join(', ')}`);
+});
 import assert from 'node:assert/strict';
 import { openPage } from '../tools/still.mjs';
 import { DURATION } from '../src/timeline.js';

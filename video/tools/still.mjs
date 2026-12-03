@@ -15,11 +15,9 @@ export async function openPage({ query = '' } = {}) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
-    // main.js probes for scene files that may not exist yet; a frame that
-    // needs a missing scene still throws "scene NN is missing" when drawn.
     // A missing sample manifest means "synth only" by design.
     const url = m.location().url ?? '';
-    if (m.text().startsWith('Failed to load resource') && (url.includes('/src/scenes/') || url.endsWith('/assets/sfx/manifest.json'))) return;
+    if (m.text().startsWith('Failed to load resource') && url.endsWith('/assets/sfx/manifest.json')) return;
     errors.push(`${m.text()} (${m.location().url ?? 'unknown url'})`);
   });
   const close = async () => { await browser.close(); await srv.close(); };

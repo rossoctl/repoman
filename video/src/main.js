@@ -9,15 +9,8 @@ import { SAMPLES } from './audio/samples.js';
 const SCENES = {};
 const NAMES = ['01-cold-open', '02-arrival', '03-link-health', '04-dep-bump', '05-pr-review', '06-weekly-report', '07-silence', '08-ledger', '09-end-card'];
 
-// Scenes that do not exist yet are skipped; any other import error is fatal.
 async function loadScenes() {
-  for (const n of NAMES) {
-    try {
-      SCENES[n.slice(0, 2)] = (await import(`./scenes/${n}.js`)).default;
-    } catch (e) {
-      if (!String(e).includes('Failed to fetch')) throw e;
-    }
-  }
+  for (const n of NAMES) SCENES[n.slice(0, 2)] = (await import(`./scenes/${n}.js`)).default;
 }
 
 const canvas = document.getElementById('c');
@@ -100,6 +93,7 @@ const params = new URLSearchParams(location.search);
 if (!params.has('render')) {
   window.__ready.then(() => {
     const scrub = document.getElementById('scrub');
+    scrub.max = String(DURATION);
     const label = document.getElementById('time');
     const fixed = params.has('t') ? Number(params.get('t')) : null;
     let start = performance.now();

@@ -45,6 +45,7 @@ export const snare = (ac, out, t, vol = 0.35, seed = 2) => noise(ac, out, t, { d
 export const SFX = {
   screech: (ac, out, t) => tone(ac, out, t, { freq: 1900, glideTo: 900, dur: 0.7, type: 'sawtooth', vol: 0.08 }),
   stamp: (ac, out, t) => { kick(ac, out, t, 0.8); noise(ac, out, t, { dur: 0.08, vol: 0.5, filter: 'lowpass', freq: 900, seed: 7 }); },
+  'ledger-stamp': (ac, out, t) => SFX.stamp(ac, out, t),
   winch: (ac, out, t) => tone(ac, out, t, { freq: 90, glideTo: 180, dur: 1.2, type: 'sawtooth', vol: 0.07 }),
   clunk: (ac, out, t) => { tone(ac, out, t, { freq: 220, glideTo: 80, dur: 0.18, type: 'square', vol: 0.25 }); noise(ac, out, t, { dur: 0.1, vol: 0.3, filter: 'lowpass', freq: 1200, seed: 9 }); },
   tick: (ac, out, t) => tone(ac, out, t, { freq: 2400, dur: 0.03, type: 'square', vol: 0.08 }),

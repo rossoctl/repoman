@@ -1,6 +1,7 @@
 import { W, H, FPS, DURATION, beatAt } from './timeline.js';
 import { createRegistry } from './kit/registry.js';
 import { grain } from './kit/draw.js';
+import { fontAvailable } from './kit/fonts.js';
 import { renderScore } from './audio/score.js';
 import { encodeWav } from './audio/wav.js';
 import { SAMPLES } from './audio/samples.js';
@@ -36,12 +37,16 @@ function drawFrame(t) {
   return { problems: reg.problems(W, H) };
 }
 
-window.__fontOk = () => document.fonts.check('120px Impact');
+const probe = document.createElement('canvas').getContext('2d');
+window.__fontAvailable = (family) => fontAvailable(probe, family);
+window.__fontOk = () => window.__fontAvailable('Impact') && window.__fontAvailable('Menlo');
 window.__ready = (async () => {
   await document.fonts.load('120px Impact');
   await document.fonts.load('28px Menlo');
   await document.fonts.ready;
-  if (!window.__fontOk()) throw new Error('Impact did not load');
+  for (const f of ['Impact', 'Menlo']) {
+    if (!window.__fontAvailable(f)) throw new Error(`${f} is not installed; the render needs it`);
+  }
   await loadScenes();
 })();
 window.__renderFrame = (t) => drawFrame(t);

@@ -26,7 +26,7 @@ export async function openPage({ query = '' } = {}) {
   try {
     await page.goto(`${srv.url}/index.html?render=1${query}`);
     await page.evaluate(() => window.__ready);
-    if (!(await page.evaluate(() => window.__fontOk()))) throw new Error('Impact font not available in Chromium');
+    if (!(await page.evaluate(() => window.__fontOk()))) throw new Error('Impact or Menlo not available in Chromium');
   } catch (e) {
     await close();
     throw e;

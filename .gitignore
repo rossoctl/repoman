@@ -5,3 +5,8 @@
 # Includes the atomic-write transient so an interrupted write cannot be committed.
 skills/*/scripts/_meta.*.json
 skills/*/scripts/_meta.*.json.tmp.*
+
+# Explainer video: dependencies, renders, cached sound effects
+video/node_modules/
+video/out/
+video/assets/sfx/

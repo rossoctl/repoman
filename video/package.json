@@ -1,0 +1,17 @@
+{
+  "name": "repoman-explainer-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "node tools/serve.mjs",
+    "still": "node tools/still.mjs",
+    "render": "node tools/render.mjs",
+    "qa": "bash tools/qa.sh",
+    "gif": "bash tools/gif.sh out/repoman-explainer-16x9.mp4 out/repoman-explainer.gif",
+    "vertical": "node tools/vertical.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

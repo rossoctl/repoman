@@ -61,6 +61,12 @@ function duration(path) {
   return Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path]).toString().trim());
 }
 
+// Decodes the file to count frames; the container's nb_frames can be N/A.
+export function assertFrameCount(path, expected) {
+  const n = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_frames', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', path]).toString().trim());
+  if (n !== expected) throw new Error(`${path} has ${n} frames, expected ${expected}`);
+}
+
 async function main() {
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
   const from = Number(arg('--from', 0));
@@ -88,7 +94,7 @@ async function main() {
     }
     enc.stdin.end();
     await done;
-    if (written !== expected) throw new Error(`wrote ${written} frames, expected ${expected}`);
+    assertFrameCount(silent, expected);
     if (errors.length) throw new Error(`page errors:\n${errors.join('\n')}`);
     if (layout.length) throw new Error(`layout problems in ${layout.length} frames:\n${layout.slice(0, 20).join('\n')}`);
 

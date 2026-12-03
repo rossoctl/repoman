@@ -5,9 +5,16 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openPage } from '../tools/still.mjs';
-import { checkDeterminism } from '../tools/render.mjs';
+import { checkDeterminism, assertFrameCount } from '../tools/render.mjs';
 
 const here = new URL('..', import.meta.url).pathname;
+
+test('frame-count check reads the encoded file, not a counter', () => {
+  const clip = join(mkdtempSync(join(tmpdir(), 'frames-')), 'c.mp4');
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=size=64x36:rate=30:duration=1', '-pix_fmt', 'yuv420p', clip]);
+  assert.doesNotThrow(() => assertFrameCount(clip, 30));
+  assert.throws(() => assertFrameCount(clip, 31), /has 30 frames, expected 31/);
+});
 
 test('frames are deterministic when rendered out of order', async () => {
   const { page, close } = await openPage();

@@ -166,6 +166,8 @@ video/
 
 ## Out of scope
 
-- 1:1, 9:16 and GIF exports (the layout system supports them later).
+- A 1:1 cut, and a 9:16 cut with scenes laid out natively. Scene coordinates
+  are fixed to 1920x1080, so either needs a re-layout. The GIF and a 9:16
+  cut that frames the 16:9 render were added after this spec was approved.
 - Voice-over.
 - Fixing the automation-health dashboard discrepancies.

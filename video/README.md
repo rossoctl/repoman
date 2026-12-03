@@ -28,6 +28,7 @@ Run these from this `video/` directory.
 | `npm run render` | Full render to `out/repoman-explainer-16x9.mp4`. |
 | `npm run qa` | Contact sheet, beat stills, and loudness checks into `out/qa/`. |
 | `npm run gif` | README GIF at `out/repoman-explainer.gif` from the full render. |
+| `npm run vertical` | 9:16 cut at `out/repoman-explainer-9x16.mp4`: the full render framed by a headline and the install line. |
 | `npm test` | The test suite. |
 
 Render options:
